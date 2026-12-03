@@ -1,0 +1,27 @@
+name: Build Gael Yogurt APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+      - name: Generate Android Platform Files
+        run: |
+          flutter create --platforms=android --org=com.gaelyogurt .
+          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 29/g' android/app/build.gradle || true
+          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 29/g' android/app/build.gradle || true
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gael-Yogurt-POS-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
